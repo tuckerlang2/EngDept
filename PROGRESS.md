@@ -598,3 +598,56 @@ for catching before Phase 1.
 - The file itself has no extension and isn't named per the
   `<slug>_request.json` convention used elsewhere -- cosmetic, not
   blocking, worth tidying whenever it's touched next.
+
+## Session 9 (2026-11-22) — self-check gap: designed fix, not yet verified
+
+Picked up where session 8 left off. Repo was already clean and
+matched CLAUDE.md exactly (last commit `6eddae9`), so no drift to
+reconcile.
+
+User chose, among several open threads (self-check gap, FDM tolerance
+policy, LLM-vs-script decision, moisture sensor bracket status), to
+work the self-check gap first: session 7's SG90 bracket build wrote a
+numeric bounding-box check into a `global result` string inside the
+same `fusion_mcp_execute` call that built the geometry, and that
+value never surfaced in the MCP tool's response message (confirmed
+twice in session 7, build and cleanup/export runs). Until now that
+left the bracket's 44x24x3mm dimensions confirmed only visually (a
+screenshot) and by file existence/size — not by an independent
+numeric re-read, which is exactly the "no agent self-certifies" rule
+not being met for this agent.
+
+**No Fusion MCP connector is available in this cloud session** (not
+in `ListConnectors`, no `fusion_mcp_*` tool found via search) — the
+documented architecture fact that this agent can only run as a live
+session with the user's own Fusion 360 open stands. So this session
+could not execute or test a fix; it could only design one.
+
+**The fix:** `library/projects/sg90-servo-bracket/build_and_verify.py`
+— a saved, reusable version of the build script (also addresses the
+separate "ad-hoc, not a repeatable script" gap) that, after the
+extrude, reads `body.boundingBox` and writes the measured dimensions
+to a JSON sidecar file next to the `.f3d` export via plain Python
+file I/O, rather than relying on the execute call's message-capture
+path that already failed twice. The reasoning: don't retry the
+channel that broke, reuse the channel that already proved reliable
+(file existence/size, checked directly on disk in session 7). The
+script still also sets `global result` as a secondary/bonus channel,
+but the JSON file on disk is the actual check.
+
+**Explicitly not done:** this has not been run. It needs a live
+session with Fusion open and the connector connected to execute, and
+then the sidecar JSON needs to actually be read back and compared
+against `EXPECTED` before this gap is closed. Updated `CLAUDE.md`'s
+current-state and `docs/design-agent-first-task.md` item 1 to say
+"designed, not yet run" rather than "fixed" — same distinction this
+project already draws for the coder agent's rule-7 license fix.
+
+### What's still open
+- The build-and-verify script above: unexecuted.
+- FDM hole-tolerance policy: still undecided (user didn't pick this
+  thread this session).
+- LLM-based design agent vs. plain script: still undecided.
+- Moisture sensor bracket (`design_specs/moistureSensorDroneMount`):
+  still blocked on a housing measurement/size-reference photo, not
+  revisited this session.

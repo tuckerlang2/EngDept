@@ -114,9 +114,23 @@ below to eventually live, once it's real.
 
 ## Next action
 Output format is resolved (session 7). What's left before a real spec:
-1. Close the verification-gate gap above — get a real numeric
-   dimension self-check working, not just visual/file-existence
-   confirmation.
+1. **Close the verification-gate gap above — DESIGNED (session 9,
+   2026-11-22), NOT YET RUN.** Wrote
+   `library/projects/sg90-servo-bracket/build_and_verify.py`: a saved,
+   reusable version of session 7's build script that reads the
+   extruded body's `boundingBox` back and writes it to a JSON sidecar
+   file next to the `.f3d` export, instead of relying on the `global
+   result` message-capture path that came back empty twice in session
+   7. The fix deliberately reuses the one channel that *did* work
+   last time (file existence/size, checked directly on disk) rather
+   than trying the same unreliable message-surfacing mechanism again.
+   **This cannot be tested without a live session**: it requires the
+   user's own Fusion 360 open with the Autodesk Fusion MCP connector
+   connected (Desktop type, local port 27182) — not available from a
+   cloud session. Until it's actually run once and the sidecar file
+   is read back and compared against `EXPECTED`, treat this as a
+   design fix, not a closed gap — same distinction PROGRESS.md already
+   drew for the rule-7 license-escalation fix in the coder agent.
 2. Decide the FDM hole-tolerance policy (item 4 above).
 3. Decide whether this is an LLM-based agent or a plain repeatable
    script — session 7's build was neither: it was ad-hoc interactive

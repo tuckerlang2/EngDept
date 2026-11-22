@@ -171,15 +171,30 @@ here to avoid the two going out of sync.
   misunderstood request gets caught before any live CAD session;
   Phase 1 is the live build, only after the user confirms Phase 0.
   Phase 0 is not yet a scripted/repeatable step.
-- Next step: close the self-check gap (get a real numeric dimension
-  check working, not just visual), decide the FDM hole-tolerance
-  policy (still open), build the actual Phase-0 confirmation-sketch
-  step (currently manual/informal), and decide whether the design
-  agent should be LLM-based or a plain repeatable script before
-  writing `agent/design_agent.py` or its system prompt. Separately,
-  opportunistically confirm the license-escalation fix (rule 7 in
-  `agent/system_prompt.md`) actually fires correctly the next time any
-  coder-agent spec exercises an external library.
+- **Self-check gap: designed, not yet run (2026-11-22, session 9).**
+  Wrote `library/projects/sg90-servo-bracket/build_and_verify.py` — a
+  saved, reusable build script (fixes "ad-hoc, not repeatable" too)
+  that reads the bounding box back after extrude and writes it to a
+  JSON sidecar file next to the `.f3d`, instead of trusting the
+  `global result` message-capture path that came back empty twice in
+  session 7. Chose the file-sidecar approach specifically because
+  file existence/size was the one check that *did* work reliably last
+  time — reusing a working channel rather than retrying a broken one.
+  **Blocked on a live session**: needs the user's Fusion 360 open
+  with the Autodesk Fusion MCP connector connected (not available
+  from a cloud session) to actually execute and confirm. No session
+  has run it yet — do not treat this as closed until the sidecar file
+  has actually appeared and been checked against `EXPECTED`.
+- Next step: get the above actually run and checked once Fusion is
+  live, decide the FDM hole-tolerance policy (still open), and decide
+  whether the design agent should be LLM-based or a plain repeatable
+  script before writing `agent/design_agent.py` or its system prompt.
+  Separately, the moisture sensor bracket (`design_specs/
+  moistureSensorDroneMount`) remains blocked on a housing
+  measurement/size-reference photo — check whether the user has that
+  yet. Also opportunistically confirm the license-escalation fix
+  (rule 7 in `agent/system_prompt.md`) actually fires correctly the
+  next time any coder-agent spec exercises an external library.
 - Open decisions: see `docs/engineering-department-notes.md`'s "Open
   questions" section (operations department placement, per-department
   spend thresholds, when to build a literal orchestrator agent).
