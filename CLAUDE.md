@@ -101,6 +101,10 @@ here to avoid the two going out of sync.
   re-tested against a live run (no spec has been re-run since the
   prompt change) — treat as a design fix made, not a verified
   behavior change, until it's actually exercised.
+- **Session 8 (2026-12-18):** re-ran `specs/example_pir_led.yaml` after
+  `/login`. `STATUS: PASS` again (arduino:avr:uno, 1148 B flash, 14 B
+  RAM). Replay of the session-3 spec, not new coverage. It uses no
+  external library, so it did NOT exercise rule 7 (license escalation).
 - **Step 3 scoping in progress (2026-10-30, sessions 5-6) —
   dimensional blocker cleared, two architecture questions remain.**
   Chose the design/3D agent's first task: a mounting bracket for an
