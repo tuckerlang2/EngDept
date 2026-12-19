@@ -189,6 +189,18 @@ here to avoid the two going out of sync.
   `/login`. `STATUS: PASS` again (arduino:avr:uno, 1148 B flash, 14 B
   RAM). Replay of the session-3 spec, not new coverage. It uses no
   external library, so it did NOT exercise rule 7 (license escalation).
+- **Session 10 (2026-12-19):** re-ran `specs/example_dht22_esp32.yaml`
+  to actually exercise rule 7 (session 8's PIR+LED run used no external
+  library, so didn't test it). `STATUS: PASS` — compile numbers match
+  session 4 exactly (273,996 B flash 20%, 22,140 B RAM 6%), a clean
+  regression match. Agent stated both library licenses (Adafruit DHT
+  sensor library: MIT; Adafruit Unified Sensor: Apache-2.0) as
+  confident known facts, not a guess — this is rule 7's permitted
+  "state it from what you actually know" path, not the unverified-
+  caveat failure mode the rule was written to block. Confirms rule 7
+  works correctly for the confident-knowledge case. **Still untested:**
+  the actual ESCALATE path — a spec using a library whose license the
+  agent genuinely doesn't know. No spec has forced that yet.
 - Next step: get the above actually run and checked once Fusion is
   live, decide the FDM hole-tolerance policy (still open), and decide
   whether the design agent should be LLM-based or a plain repeatable
