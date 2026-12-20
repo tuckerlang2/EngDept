@@ -207,10 +207,13 @@ here to avoid the two going out of sync.
   works correctly for the confident-knowledge case. **Still untested:**
   the actual ESCALATE path — a spec using a library whose license the
   agent genuinely doesn't know. No spec has forced that yet.
-- Next step: get the above actually run and checked once Fusion is
-  live, and decide
-  whether the design agent should be LLM-based or a plain repeatable
-  script before writing `agent/design_agent.py` or its system prompt.
+- Next step: write `agent/design_agent.py` per
+  `docs/design-agent-spec.md` (RESOLVED 2026-12-19: plain
+  parametric script, not an LLM agent) -- start with its schema
+  validator and offline geometry pre-flight check, neither of which
+  needs a live Fusion session. Only wire up the actual
+  `fusion_mcp_execute` build step once those are solid, reusing
+  `build_and_verify.py`'s proven sidecar-JSON verification pattern.
   Separately, the moisture sensor bracket (`design_specs/
   moistureSensorDroneMount`) remains blocked on a housing
   measurement/size-reference photo — check whether the user has that

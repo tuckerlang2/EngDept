@@ -126,12 +126,14 @@ model, or an equivalent) before trusting this number for a
 production part. Flag this explicitly to a human before the first
 real (not prototype) part relying on this tolerance ships.
 ## Explicitly not decided yet
-- Whether the design agent is Agent-SDK-based like the coder agent,
-  or a simpler script-based tool (a design task may not need an LLM
-  in the loop for a first simple bracket at all — worth asking
-  "does this need to be an agent, or just a parametric script," the
-  same kind of scope question the coder agent spec asked and answered
-  for code generation).
+- ~~Whether the design agent is Agent-SDK-based like the coder agent,
+  or a simpler script-based tool~~ — **RESOLVED 2026-12-19: plain
+  parametric script, not an LLM agent.** Full reasoning and the actual
+  scope (schema validator, known-component shortcut, offline geometry
+  pre-flight check before Fusion ever opens, verification gate) is in
+  `docs/design-agent-spec.md`. Revisit only if a future part doesn't
+  fit the plate-and-holes template (the moisture sensor bracket may or
+  may not, still unknown pending its measurement blocker).
 - The actual verification tool/library (OpenSCAD's own render,
   a Python CAD library's validity checks, etc.) — needs research once
   the output-format decision above is made.
