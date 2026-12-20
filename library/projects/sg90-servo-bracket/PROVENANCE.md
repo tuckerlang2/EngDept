@@ -124,3 +124,33 @@ script attempts in this same session (each one's `app.documents.add()`
 call succeeded before the script errored later), were closed without
 saving via the same MCP connector, so they don't clutter the user's
 live Fusion session.
+## Numeric self-check: run and verified (2026-12-19)
+Ran `build_and_verify.py` via `fusion_mcp_execute` (script, entry
+point `run(context)`) after connecting the Autodesk Fusion MCP
+connector (took several retries over ~15 min to connect this
+session; the fix that worked was viewing Settings -> Connectors ->
+"Autodesk Fusion" in the Claude desktop app while Fusion was open,
+same as session 7 — not Fusion needing to stay in the foreground;
+chat was used normally while waiting and the connector still came up).
+
+Built a fresh copy (`sg90_bracket_v1_rebuild.f3d`, not overwriting
+the original), read the bounding box back, and wrote it to
+`sg90_bracket_v1_rebuild_dims.json`. This time the execute call's
+own message field actually surfaced the result dict (unlike session
+7's two empty returns) — but per this script's own design, that was
+NOT treated as the proof. Independently verified by reading the
+sidecar file straight off disk via the device bridge:
+
+    {"expected_mm": {"plate_x_mm": 44.0, "plate_y_mm": 24.0, "plate_z_mm": 3.0},
+     "measured_mm": {"plate_x_mm": 44.0, "plate_y_mm": 24.0, "plate_z_mm": 3.0},
+     "mismatches": {}, "pass": true}
+
+Exact match, zero mismatches. The "no agent self-certifies" gap this
+script was written to close is now actually closed — both the
+mechanism and the verification of the mechanism are real, not
+designed-but-untested.
+
+Still open (unchanged by this): FDM hole-tolerance policy (the
+3.4mm M3-clearance holes are un-adjusted), and this remains a live-
+Fusion-only workflow — no cloud-headless path exists, confirmed
+separately above.

@@ -171,7 +171,13 @@ here to avoid the two going out of sync.
   misunderstood request gets caught before any live CAD session;
   Phase 1 is the live build, only after the user confirms Phase 0.
   Phase 0 is not yet a scripted/repeatable step.
-- **Self-check gap: designed, not yet run (2026-11-22, session 9).**
+-- **Self-check gap: RUN AND VERIFIED (2026-12-19).** `build_and_verify.py`
+  executed against a live Fusion MCP connection; sidecar JSON read
+  independently off disk (not just the tool's message) — exact
+  dimension match, zero mismatches. Full detail in
+  `library/projects/sg90-servo-bracket/PROVENANCE.md`. Step 3's
+  "ad-hoc, not repeatable, self-check didn't work" gap from session 7
+  is now closed on all three counts.
   Wrote `library/projects/sg90-servo-bracket/build_and_verify.py` — a
   saved, reusable build script (fixes "ad-hoc, not repeatable" too)
   that reads the bounding box back after extrude and writes it to a

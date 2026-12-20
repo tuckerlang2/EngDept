@@ -604,6 +604,15 @@ for catching before Phase 1.
 Picked up where session 8 left off. Repo was already clean and
 matched CLAUDE.md exactly (last commit `6eddae9`), so no drift to
 reconcile.
+## Session 10 (2026-12-19) — self-check gap closed: SG90 bracket
+rebuild verified
+Connected the Autodesk Fusion MCP connector (~15 min, several retries
+— viewing Settings -> Connectors -> "Autodesk Fusion" in the Claude
+desktop app while Fusion was open is what worked, same trigger as
+session 7; confirmed Fusion does not need to stay in the foreground
+during this wait). Ran `build_and_verify.py`, independently verified
+the dims sidecar file on disk rather than trusting the tool's return
+message. STATUS: pass, exact match. See PROVENANCE.md for full detail.
 
 User chose, among several open threads (self-check gap, FDM tolerance
 policy, LLM-vs-script decision, moisture sensor bracket status), to

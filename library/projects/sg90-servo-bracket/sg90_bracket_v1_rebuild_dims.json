@@ -1,0 +1,15 @@
+{
+  "expected_mm": {
+    "plate_x_mm": 44.0,
+    "plate_y_mm": 24.0,
+    "plate_z_mm": 3.0
+  },
+  "measured_mm": {
+    "plate_x_mm": 44.0,
+    "plate_y_mm": 24.0,
+    "plate_z_mm": 3.0
+  },
+  "mismatches": {},
+  "pass": true,
+  "f3d_path": "C:\\Users\\tucke\\EngDept\\library\\projects\\sg90-servo-bracket\\sg90_bracket_v1_rebuild.f3d"
+}
