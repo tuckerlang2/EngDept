@@ -660,3 +660,106 @@ project already draws for the coder agent's rule-7 license fix.
 - Moisture sensor bracket (`design_specs/moistureSensorDroneMount`):
   still blocked on a housing measurement/size-reference photo, not
   revisited this session.
+
+
+## Session 11 (2026-12-19) -- design_agent.py implemented and tested (pre-flight only, no live build yet)
+
+Direct continuation of the design-agent scoping work from the same
+day (FDM tolerance policy resolved, LLM-vs-script resolved in favor
+of plain script, `docs/design-agent-spec.md` written). This session
+implemented the first three pieces that spec calls out as not needing
+a live Fusion session:
+
+- `agent/design_spec_schema.py` -- dataclass + `validate()` mirroring
+  `agent/spec_schema.py`'s style, for `design_specs/*.json` intake
+  files (project_name, dimensions, electronics_components, etc.).
+  Tested against a valid spec (zero problems) and a maximally-broken
+  empty one (5 correctly-worded problems).
+- `component_reference/sg90_servo.yaml` -- new structured numeric
+  sidecar alongside the existing prose `sg90_servo.md`. Needed because
+  `design_agent.py` is a plain script (resolved decision), not an LLM,
+  so it cannot read prose the way the coder agent's LLM can read
+  `hardware_reference/*.md`. Every value in it is copied directly from
+  `sg90_servo.md`'s already-grounded dimensions -- nothing new was
+  measured or invented.
+- `agent/geometry_template.py` -- component-envelope loader (hard
+  `ComponentNotGroundedError` escalation on zero or ambiguous matches,
+  never a guess), the plate-and-holes geometry formula, and an offline
+  pre-flight checker (hole-to-edge margin, hole-to-hole overlap, each
+  failure naming the specific holes and the exact shortfall in mm with
+  a concrete suggested fix).
+- `agent/design_agent.py` -- the headless entry point tying the above
+  together, matching `coder_agent.py`'s CLI conventions (exit 0 on
+  PASS, 1 otherwise). On `STATUS: PASS` it writes a ready-to-run
+  Fusion build script to `generated/<slug>_build.py`, reusing
+  `build_and_verify.py`'s proven sidecar-JSON verification pattern
+  inside the generated script itself (not trusting
+  `fusion_mcp_execute`'s own return message). Output format:
+  `STATUS: PASS` / `STATUS: ESCALATE` / `STATUS: FAIL_PREFLIGHT` (no
+  `FAIL_RETRY_EXCEEDED` equivalent -- there's no compile-retry loop
+  here, just the spec's "one correction round, not a restart" model).
+
+### What was actually run (not just written)
+
+- Real case: `python agent/design_agent.py
+  library/projects/sg90-servo-bracket/design_request.json` --
+  `STATUS: PASS`, plate 43.8x24.5x3.0mm, 6 holes, all pre-flight
+  checks passed, `generated/sg90_servo_mounting_bracket_build.py`
+  written. Run once in the sandbox used to build this, then re-run by
+  the user on their own Windows machine against the same real file --
+  output matched.
+- Deliberately broken case (margin_mm=1.0 in a synthetic test): 4
+  specific overlap failures, e.g. "servo_hole_left and corner_lb:
+  centers are 3.67mm apart, need >= 4.60mm (hole radii + 1.2mm wall)
+  -- move one hole or reduce hole diameter." `STATUS: FAIL_PREFLIGHT`,
+  no Fusion session opened.
+- Missing-component case: requesting a component with no matching
+  `component_reference/*.yaml` correctly raised
+  `ComponentNotGroundedError` / `STATUS: ESCALATE`, not a crash or a
+  silent estimate.
+- False-positive sanity check: requesting an unrelated component name
+  ("DHT22 temperature sensor") against the SG90-only registry
+  correctly still escalates rather than falsely matching.
+
+### A real bug found by testing against real data, not just synthetic data
+
+The first version matched a requested component name against the
+registry yaml's `component` field by plain substring check. That
+passed my own synthetic test spec but FAILED against the actual
+promoted `library/projects/sg90-servo-bracket/design_request.json`:
+its `electronics_components[0].name` is `"SG90 micro servo (Beffkkip,
+ASIN B08KY49SFX)"`, while the yaml's `component` field says `"...
+Amazon ASIN B08KY49SFX)"` -- the missing word "Amazon" breaks a plain
+substring match. Root cause: intake-form free text and the registry's
+own wording aren't guaranteed to nest as substrings of each other.
+Fix: added an explicit `match_keys` list to the component registry
+format (stable identifying phrases the registry itself states it
+should be recognized under -- e.g. `"SG90"`, `"SG90 servo"`, `"SG90
+micro servo"`), matched bidirectionally (key-in-name OR
+name-in-key), re-verified against the real file, the synthetic file,
+and the false-positive case above. Recorded here because this is
+exactly the kind of mismatch that would otherwise have surfaced for
+the first time during a live, attention-costly Fusion session --
+which is the whole reason this offline-pre-flight layer exists.
+
+### What's still open
+
+- The generated `generated/sg90_servo_mounting_bracket_build.py` has
+  NOT been run in a live Fusion session. That's the actual next step:
+  run it via `fusion_mcp_execute`, then independently read its dims
+  sidecar JSON off disk (same discipline as the session-10
+  `build_and_verify.py` closure) before calling this design-agent
+  pipeline proven end to end.
+- `docs/design-agent-spec.md`'s "Implementation status" section was
+  updated alongside this entry.
+- Only one component (`sg90_servo`) has a `.yaml` registry entry so
+  far. Every other component referenced by any future `design_specs/
+  *.json` will correctly `STATUS: ESCALATE` until it gets one too --
+  this is intended behavior (ground every claim), not a bug to fix.
+- Multi-component mounts (more than one `electronics_components`
+  entry) are explicitly out of scope for the current template and
+  will `STATUS: ESCALATE` with a note that no template exists yet --
+  not attempted or designed this session.
+- Moisture sensor bracket (`design_specs/moistureSensorDroneMount`):
+  still blocked on a housing measurement/size-reference photo, not
+  revisited this session.

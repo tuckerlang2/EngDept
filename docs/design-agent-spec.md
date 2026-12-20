@@ -159,10 +159,25 @@ build step once those are solid, reusing `build_and_verify.py`'s
 proven sidecar-JSON verification pattern rather than re-inventing it.
 
 ## Implementation status (this repo)
-Not yet started. `library/projects/sg90-servo-bracket/build_and_verify.py`
-is a proven one-off script for exactly one part (ad-hoc geometry,
-hardcoded expected values) — the actual next step is generalizing its
-pattern into a real `agent/design_agent.py` that reads
-`design_specs/*.json` instead of hardcoding one part's numbers, with
-the schema validator and pre-flight check as new, not-yet-written
-pieces.
+Schema validator, component-envelope registry, plate-and-holes
+geometry template, and offline pre-flight check are implemented and
+tested (`agent/design_spec_schema.py`, `agent/geometry_template.py`,
+`agent/design_agent.py`, `component_reference/sg90_servo.yaml`) --
+see PROGRESS.md's "Session 11 (2026-12-19)" entry for what was
+actually run, including a deliberately-broken case, a
+missing-component case, and a real matching bug found and fixed
+against the real promoted intake file (not just a synthetic test).
+
+**Not yet done:** the live-Fusion build step. On `STATUS: PASS`,
+`design_agent.py` writes a ready-to-run Fusion script to
+`generated/<slug>_build.py` -- this has NOT yet been executed via
+`fusion_mcp_execute` in a live session, and its sidecar-JSON output
+has NOT yet been independently verified off disk. That's the actual
+next step, reusing `library/projects/sg90-servo-bracket/
+build_and_verify.py`'s proven verification pattern (which the
+generated script already embeds).
+
+Only one component (`sg90_servo`) has a registry `.yaml` entry so
+far; any other component will correctly `STATUS: ESCALATE` until it
+gets one too. Multi-component mounts are out of scope for the
+current template and also `STATUS: ESCALATE`.

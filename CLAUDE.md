@@ -207,19 +207,42 @@ here to avoid the two going out of sync.
   works correctly for the confident-knowledge case. **Still untested:**
   the actual ESCALATE path — a spec using a library whose license the
   agent genuinely doesn't know. No spec has forced that yet.
-- Next step: write `agent/design_agent.py` per
-  `docs/design-agent-spec.md` (RESOLVED 2026-12-19: plain
-  parametric script, not an LLM agent) -- start with its schema
-  validator and offline geometry pre-flight check, neither of which
-  needs a live Fusion session. Only wire up the actual
-  `fusion_mcp_execute` build step once those are solid, reusing
-  `build_and_verify.py`'s proven sidecar-JSON verification pattern.
-  Separately, the moisture sensor bracket (`design_specs/
-  moistureSensorDroneMount`) remains blocked on a housing
-  measurement/size-reference photo — check whether the user has that
-  yet. Also opportunistically confirm the license-escalation fix
-  (rule 7 in `agent/system_prompt.md`) actually fires correctly the
-  next time any coder-agent spec exercises an external library.
+- **Session 11 (2026-12-19):** implemented and tested
+  `agent/design_agent.py` -- schema validator
+  (`agent/design_spec_schema.py`), component-envelope registry
+  (`agent/geometry_template.py` + new `component_reference/
+  sg90_servo.yaml` structured sidecar), plate-and-holes geometry
+  template, and offline pre-flight check (hole-margin + hole-overlap).
+  Ran end to end against the real promoted `library/projects/
+  sg90-servo-bracket/design_request.json`: `STATUS: PASS`, computed
+  plate 43.8x24.5x3.0mm (6 holes), all pre-flight checks passed,
+  wrote `generated/sg90_servo_mounting_bracket_build.py` -- re-run on
+  the user's own machine (not just a sandbox), output matched. Also
+  tested a deliberately broken spec (correctly `STATUS:
+  FAIL_PREFLIGHT` with actionable hole-overlap messages) and a
+  missing-component spec (correctly `STATUS: ESCALATE`, no silent
+  guess). One real bug found and fixed via this testing, not assumed
+  away: initial substring matching against the yaml's `component`
+  field failed against the real intake JSON's slightly different
+  wording ("ASIN" vs "Amazon ASIN") -- fixed by adding an explicit
+  `match_keys` list to the component registry format, matched
+  bidirectionally. **Not yet done:** the generated Fusion build
+  script has NOT been run in a live session -- still needs
+  `fusion_mcp_execute` plus the sidecar-JSON verification this
+  project already uses for `build_and_verify.py`.
+- Next step: run `generated/sg90_servo_mounting_bracket_build.py`
+  (written by the now-implemented `agent/design_agent.py`) in a live
+  Fusion session via `fusion_mcp_execute`, then independently verify
+  its dims sidecar JSON off disk -- same discipline as
+  `build_and_verify.py`. This closes the loop from design intake ->
+  pre-flight-checked script -> verified build. Separately, the
+  moisture sensor bracket (`design_specs/moistureSensorDroneMount`)
+  remains blocked on a housing measurement/size-reference photo --
+  check whether the user has that yet. Also opportunistically confirm
+  the license-escalation fix (rule 7 in `agent/system_prompt.md`)
+  actually fires correctly the next time any coder-agent spec
+  exercises an external library it genuinely doesn't know the
+  license for.
 - Open decisions: see `docs/engineering-department-notes.md`'s "Open
   questions" section (operations department placement, per-department
   spend thresholds, when to build a literal orchestrator agent).

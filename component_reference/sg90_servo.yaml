@@ -1,0 +1,47 @@
+# Structured numeric sidecar for component_reference/sg90_servo.md.
+#
+# Why this file exists: component_reference/*.md (like hardware_reference/*.md)
+# is written as prose grounding context for an LLM to read. The coder agent
+# can consume prose directly because it IS an LLM. design_agent.py is a plain
+# deterministic script (per docs/design-agent-spec.md's 2026-12-19 decision)
+# and needs actual numeric fields to compute geometry with -- it cannot
+# "read" prose. This sidecar is the machine-readable half of the same
+# grounding; sg90_servo.md remains the human-readable provenance/sourcing
+# record and is still the authoritative source if the two ever disagree.
+#
+# Every value below is copied directly from sg90_servo.md's "Confirmed
+# dimensions" and "Mounting tab hole diameter" sections (2026-10-30
+# provenance) -- nothing here is a new measurement or an invented default.
+
+component: "SG90 micro servo (Beffkkip, Amazon ASIN B08KY49SFX)"
+# Stable identifying phrases this component should be recognized under,
+# regardless of exact free-text wording in a design_specs/*.json's
+# electronics_components[].name field (intake form wording isn't
+# standardized). Matching checks these, not just the full 'component'
+# string above -- found necessary after a real test against the actual
+# promoted design_request.json used slightly different wording
+# ("ASIN" vs "Amazon ASIN") than this file's own "component" field.
+match_keys:
+  - "SG90 micro servo"
+  - "SG90 servo"
+  - "SG90"
+reference_doc: "component_reference/sg90_servo.md"
+status: "grounded_for_first_draft"  # mirrors the .md's own status line
+
+envelope_mm:
+  footprint_length: 31.8   # tab tip to tab tip, long axis
+  footprint_width: 12.5    # case width, side view
+  case_height: 32.0        # overall case height (not used by the flat-plate
+                           # template below, kept for future use)
+
+mounting:
+  hole_spacing_mm: 22.4    # tab hole-to-hole spacing, center-to-center
+  screw_size: "M3"         # user-confirmed 2026-10-30, not measured on the
+                           # servo's own tab hole (see .md "What's still
+                           # missing")
+
+# NOT included here because sg90_servo.md itself doesn't have it yet:
+# tab thickness. design_agent.py must treat a design using this component
+# as needing tab thickness only if it affects the specific task (it does
+# not affect the flat-plate-and-holes template's hole layout or plate
+# footprint -- only screw length selection, per the .md).
