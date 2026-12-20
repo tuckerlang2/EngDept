@@ -90,7 +90,41 @@ scoping output of this doc)
    "+0.2mm on hole diameters") once a specific printer/filament isn't
    yet known — can start with a commonly-cited conservative default
    and flag it as adjustable, rather than blocking on this alone.
+## FDM hole-tolerance policy — RESOLVED, printer-independent default (2026-12-19)
+Item 4 above is now a stated policy, not an open parameter.
 
+**Decision: +0.3 to +0.4mm oversize on clearance holes for FDM, until
+a specific printer/filament is tested.** For M3 (nominal 3mm): a
+3.3-3.4mm hole diameter. Grounded in multiple independent sources
+(not model memory), since this is exactly the kind of fact this
+project's rules require grounding, not invention:
+- University of York Digital Fabrication Lab's published FDM/laser-cut
+  hole-tolerance table recommends 3.3mm for M3
+  (https://uoy.atlassian.net/wiki/x/OYDcAg).
+- Multiple other sources (Bambu Lab community forum, MakerWorld M3
+  tolerance-test models, FTC's own 3D-printing tolerancing docs)
+  independently confirm the same pattern: FDM clearance holes need to
+  be oversized relative to nominal screw diameter, with values in this
+  same +0.2 to +0.5mm range depending on printer/filament, and that
+  the right way to pin down an exact value for a specific setup is a
+  physical tolerance-test print, not calculation alone.
+
+**This confirms, not changes, the existing build.** `build_and_verify.py`
+and the original `sg90_bracket_v1.f3d` both already use a 3.4mm hole
+diameter (`r_clearance_cm = 0.17`) — within this range, on the generous
+side, which is the safer direction for FDM (a hole that's too big can
+be shimmed or fitted with a longer screw; a hole that's too small may
+not print cleanly in the first place or needs post-print drilling).
+This was previously an unexamined default; it's now a grounded,
+stated policy that the existing value happens to already satisfy.
+
+**Still a default, not a tested calibration**: this value has not been
+printer/filament-validated by an actual test print on hardware this
+project will use. Once a specific printer and filament are chosen,
+run a tolerance-test print (e.g. the MakerWorld M3 tolerance-test
+model, or an equivalent) before trusting this number for a
+production part. Flag this explicitly to a human before the first
+real (not prototype) part relying on this tolerance ships.
 ## Explicitly not decided yet
 - Whether the design agent is Agent-SDK-based like the coder agent,
   or a simpler script-based tool (a design task may not need an LLM

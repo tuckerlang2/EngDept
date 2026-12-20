@@ -208,7 +208,7 @@ here to avoid the two going out of sync.
   the actual ESCALATE path — a spec using a library whose license the
   agent genuinely doesn't know. No spec has forced that yet.
 - Next step: get the above actually run and checked once Fusion is
-  live, decide the FDM hole-tolerance policy (still open), and decide
+  live, and decide
   whether the design agent should be LLM-based or a plain repeatable
   script before writing `agent/design_agent.py` or its system prompt.
   Separately, the moisture sensor bracket (`design_specs/
